@@ -68,17 +68,20 @@ function Index() {
     }
   }, [algo, effectiveMode, texte, garder, k, cleSub, mot, cleVig]);
 
-  // Casseur de Vigenère : texte + longueur L -> clé + texte déchiffré
+  // Casseur de Vigenère : texte (+ longueur L facultative) -> clé + texte déchiffré
   const casseur = useMemo(() => {
     if (algo !== "vigenere" || effectiveMode !== "brute") return null;
-    const L = parseInt(longueur, 10);
-    if (!texte.trim() || Number.isNaN(L) || L < 1) return null;
+    if (!texte.trim()) return null;
+    const saisie = parseInt(longueur, 10);
+    const auto = Number.isNaN(saisie) || saisie < 1; // champ vide => longueur inconnue
     const nb = V.normaliserVig(texte).replace(/[^A-Z]/g, "").length;
+    if (nb < 2) return null;
+    const L = auto ? V.trouverLongueur(texte) : saisie;
     try {
       const cle = V.casserVigenere(texte, L);
-      return { cle, clair: V.vigenereDechiffrer(texte, cle), nb, L, erreur: "" };
+      return { cle, clair: V.vigenereDechiffrer(texte, cle), nb, L, auto, erreur: "" };
     } catch (e) {
-      return { cle: "", clair: "", nb, L, erreur: (e as Error).message };
+      return { cle: "", clair: "", nb, L, auto, erreur: (e as Error).message };
     }
   }, [algo, effectiveMode, texte, longueur]);
 
@@ -198,9 +201,12 @@ function Index() {
                 )}
                 {algo === "vigenere" && effectiveMode === "brute" && (
                   <div className="mt-5">
-                    <Field label="Longueur de la clé (L)">
-                      <input type="number" min={1} value={longueur} onChange={(e) => setLongueur(e.target.value)} placeholder="Ex : 5" className="input-field w-32" />
+                    <Field label="Longueur de la clé (L) — facultatif">
+                      <input type="number" min={1} value={longueur} onChange={(e) => setLongueur(e.target.value)} placeholder="Laisser vide = inconnue" className="input-field w-56" />
                     </Field>
+                    {casseur && casseur.auto && (
+                      <p className="mt-2 text-sm text-primary">Longueur détectée automatiquement : L = {casseur.L}</p>
+                    )}
                     <p className="mt-2 text-xs text-muted-foreground">Le texte doit être assez long (environ 400 mots) pour que la fréquence des lettres soit fiable.</p>
                   </div>
                 )}
@@ -216,6 +222,7 @@ function Index() {
                       <>
                         <div className="flex flex-wrap items-center gap-3">
                           <span className="rounded-lg bg-primary px-3 py-1 font-mono text-lg font-bold tracking-widest text-primary-foreground">{casseur.cle}</span>
+                          <span className="font-mono text-sm text-muted-foreground">L = {casseur.L}</span>
                           <button onClick={() => copier(casseur.cle)} className="btn-ghost"><Copy className="h-4 w-4" /> Copier la clé</button>
                         </div>
                         {casseur.nb < 60 * casseur.L && (
