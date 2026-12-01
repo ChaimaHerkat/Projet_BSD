@@ -1,120 +1,300 @@
-<<<<<<< HEAD
-# CryptoBox — version web
+# 🔐 CryptoBox — Classical Cryptography
 
-Chiffrement classique (César, substitution, transposition par colonnes,
-multi-couches) refait en TypeScript / React à partir de la version Python
-(`cryptobox.py` + `app.py`). Aucune bibliothèque de cryptographie : toute la
-logique des chiffres est écrite à la main.
+**CryptoBox** est une application dédiée à l'implémentation et à l'expérimentation des algorithmes de cryptographie classique.
 
-## Lancer le projet
+Ce projet a été réalisé dans le cadre des travaux pratiques de **BSD**, et évolue à travers deux parties :
 
-```sh
-npm install        # ou: bun install
-npm run dev        # puis ouvrir http://localhost:8080
+- **TP1 :** Implémentation des chiffrements classiques (César, substitution et transposition).
+- **TP2 :** Étude du chiffrement de Vigenère et de sa cryptanalyse.
+
+L'objectif est de comprendre le fonctionnement interne de ces algorithmes en développant leurs mécanismes sans utiliser de bibliothèques cryptographiques externes.
+
+---
+
+## 📌 Table des matières
+
+- [Présentation du projet](#-présentation-du-projet)
+- [TP1 — Chiffrement classique](#-tp1--chiffrement-classique)
+- [TP2 — Chiffrement de Vigenère](#-tp2--chiffrement-de-vigenère)
+- [Architecture du projet](#-architecture-du-projet)
+- [Technologies utilisées](#-technologies-utilisées)
+- [Installation et exécution](#-installation-et-exécution)
+- [Exemples d'utilisation](#-exemples-dutilisation)
+- [Tests](#-tests)
+
+---
+
+## 🎯 Présentation du projet
+
+CryptoBox regroupe plusieurs algorithmes de chiffrement et de déchiffrement classiques dans une interface interactive.
+
+L'application permet de :
+
+- Chiffrer et déchiffrer des messages.
+- Manipuler différentes méthodes de cryptographie classique.
+- Effectuer des recherches de clés lorsque celles-ci sont inconnues.
+- Étudier les résultats des algorithmes.
+- Comprendre les techniques de cryptanalyse fréquentielle.
+
+Le projet propose deux implémentations :
+- Une version Python.
+- Une version Web développée avec React et TypeScript.
+
+---
+
+## 🔹 TP1 — Chiffrement classique
+
+Le premier TP consiste à implémenter trois algorithmes de chiffrement classiques.
+
+### 1. Chiffrement de César
+
+Le chiffrement de César consiste à décaler chaque lettre de l'alphabet d'un nombre fixe de positions.
+
+**Fonctionnalités :**
+- Chiffrement avec une clé numérique.
+- Déchiffrement.
+- Attaque par force brute : test des 25 clés possibles.
+- Classement des résultats selon leur lisibilité.
+
+Formule :
+
+\[
+C=(M+k)\bmod 26
+\]
+
+### 2. Chiffrement par substitution monoalphabétique
+
+Chaque lettre de l'alphabet est remplacée par une autre lettre selon une clé de substitution.
+
+**Fonctionnalités :**
+- Chiffrement.
+- Déchiffrement.
+- Vérification de la validité de la clé (26 lettres distinctes).
+
+### 3. Transposition par colonnes
+
+Le message est écrit dans une grille dont le nombre de colonnes dépend de la longueur du mot-clé.
+
+Les colonnes sont ensuite lues selon l'ordre alphabétique des lettres de la clé.
+
+**Fonctionnalités :**
+- Chiffrement avec un mot-clé.
+- Déchiffrement.
+- Gestion des lettres de remplissage (`X`).
+- Gestion des lettres répétées dans le mot-clé.
+
+---
+
+## 🔹 TP2 — Chiffrement de Vigenère
+
+Le deuxième TP étend le projet avec le chiffrement polyalphabétique de Vigenère.
+
+Contrairement au chiffrement de César, Vigenère utilise une clé composée de plusieurs lettres, qui détermine le décalage appliqué à chaque caractère.
+
+### 1. Chiffrement
+
+Le chiffrement utilise la formule :
+
+\[
+C_i=(M_i+K_i)\bmod 26
+\]
+
+### 2. Déchiffrement
+
+Le déchiffrement utilise la formule :
+
+\[
+M_i=(C_i-K_i)\bmod 26
+\]
+
+### 3. Gestion du texte
+
+La normalisation respecte les conventions suivantes :
+
+- Conversion des lettres en majuscules.
+- Suppression des accents.
+- Conservation des espaces, chiffres et signes de ponctuation.
+- Avancement de la clé uniquement lorsqu'une lettre est traitée.
+
+### 4. Cryptanalyse de Vigenère
+
+Le projet intègre une méthode de cryptanalyse permettant de retrouver une clé inconnue à partir d'un texte chiffré.
+
+La méthode repose sur l'analyse fréquentielle :
+
+1. Suppression des caractères non alphabétiques pour l'analyse.
+2. Division du texte en plusieurs colonnes selon la longueur supposée de la clé.
+3. Analyse fréquentielle de chaque colonne.
+4. Hypothèse que la lettre la plus fréquente correspond à la lettre `E` en français.
+5. Calcul du décalage pour chaque colonne.
+6. Reconstruction de la clé.
+7. Déchiffrement du message pour examiner le résultat.
+
+Lorsque la longueur de la clé est inconnue, plusieurs longueurs sont testées, notamment de 2 à 10 caractères. Les résultats sont ensuite examinés selon leur lisibilité.
+
+**Remarque :** Cette méthode repose sur des hypothèses statistiques. Sa précision dépend notamment de la longueur du texte et de sa nature.
+
+---
+
+## 📁 Architecture du projet
+
+Le dépôt est organisé en deux versions indépendantes :
+
+```text
+Projet_BSD/
+│
+├── CryptoBox-Python/
+│   ├── app.py
+│   ├── cryptobox.py
+│   ├── test_cryptobox.py
+│   └── requirements.txt
+│
+├── CryptoBox-web/
+│   ├── src/
+│   │   ├── lib/
+│   │   ├── routes/
+│   │   └── ...
+│   ├── public/
+│   ├── package.json
+│   └── ...
+│
+└── README.md
 ```
 
-Autres commandes :
+### Version Python
 
-```sh
-npm run test       # les tests des chiffres (13 tests)
-npm run build      # build de production
-npm run lint       # ESLint
+Contient l'implémentation des algorithmes et leur interface Streamlit.
+
+### Version Web
+
+Contient une interface interactive développée avec React et TypeScript, ainsi que l'implémentation des algorithmes côté Web.
+
+---
+
+## 🛠 Technologies utilisées
+
+| Technologie | Utilisation |
+|---|---|
+| Python | Implémentation des algorithmes |
+| Streamlit | Interface Python |
+| TypeScript | Logique de la version Web |
+| React | Interface utilisateur Web |
+| Vite | Environnement de développement |
+| CSS / Tailwind CSS | Mise en forme |
+| Git & GitHub | Gestion du projet |
+
+**Contrainte importante :** Les algorithmes cryptographiques sont implémentés manuellement, sans recours à des bibliothèques de cryptographie.
+
+---
+
+## 🚀 Installation et exécution
+
+### 1. Version Python
+
+Accéder au dossier :
+
+```bash
+cd CryptoBox-Python
 ```
 
-## Où se trouve quoi
+Installer les dépendances :
 
-| Fichier | Rôle |
-| --- | --- |
-| `src/lib/cryptobox.ts` | Toute la logique : normalisation, César, substitution, transposition, score de lisibilité, force brute multi-couches. Fonctions pures, sans interface. |
-| `src/lib/cryptobox.test.ts` | Tests : exemples de l'énoncé + multi-couches (ordre de retrait, nombre d'essais, limites). |
-| `src/routes/index.tsx` | L'écran unique de l'application : barre de gauche (algorithme), modes, résultat, grille de transposition, panneau Multi-couches. |
-| `src/routes/__root.tsx` | Structure de la page, polices, métadonnées. |
-| `src/styles.css` | Thème sombre, couleurs, ombres (Tailwind CSS v4). |
-
-## Les quatre algorithmes
-
-- **César** — `C = (M + k) mod 26`, avec force brute classée par score.
-- **Substitution** — clé = alphabet de 26 lettres, chacune une seule fois.
-- **Transposition** — colonnes lues dans l'ordre alphabétique du mot-clé,
-  padding avec des `X`.
-- **Multi-couches** — on indique les couches dans l'ordre où elles doivent être
-  retirées (étape 1 = dernière couche appliquée). Pour une couche César, cocher
-  « k inconnu » teste les 25 clés. Maximum 2 couches à clé inconnue
-  (25 × 25 = 625 essais), et chaque essai est classé par lisibilité.
-
-## Normalisation
-
-Le texte est mis en majuscules, sans accents, sans espaces ni ponctuation :
-`Été à Paris !` → `ETEAPARIS`. La case « Conserver les espaces et la
-ponctuation » garde la mise en forme quand c'est possible.
-=======
-# CryptoBox — brique 1
-
-Outil de chiffrement classique codé à la main (aucune bibliothèque de cryptographie) :
-
-- **César** : chiffrer, déchiffrer, force brute (teste les 25 clés)
-- **Substitution** : chiffrer, déchiffrer avec une clé de 26 lettres
-- **Transposition par colonnes** : chiffrer, déchiffrer avec un mot-clé
-
-## Convention
-
-Par défaut, tout texte est normalisé en **majuscules A–Z, sans espaces ni accents**
-(`Été à Paris !` → `ETEAPARIS`). L'option « Conserver les espaces »
-(`--espaces` en ligne de commande) garde aussi espaces, ponctuation et chiffres.
-
-- César : `C = (M + k) mod 26` (k entier quelconque)
-- Substitution : A → 1re lettre de la clé, B → 2e, etc.
-- Transposition : message écrit en lignes sous le mot-clé (dernière ligne complétée
-  par des `X`), colonnes lues dans l'ordre alphabétique des lettres du mot-clé
-  (lettres répétées : celle de gauche d'abord).
-
-Exemples de l'énoncé :
-
-| Algorithme | Entrée | Clé | Sortie |
-|---|---|---|---|
-| César | `BONJOUR` | k = 3 | `ERQMRXU` |
-| Substitution | `ATTAQUE` | `QWERTYUIOPASDFGHJKLZXCVBNM` | `QZZQJXT` |
-| Transposition | `RENDEZVOUSAMIDI` | `PORTE` | `ESIEVMRZANOIDUD` |
-
-## Installation
-
-```
+```bash
 pip install -r requirements.txt
 ```
 
-## Interface web (Streamlit)
+Lancer l'application :
 
-```
+```bash
 streamlit run app.py
 ```
 
-En force brute, la clé la plus lisible est affichée d'abord ; le bouton
-« Afficher tous les k » montre les 25 clés testées.
+### 2. Version Web
 
-## Ligne de commande
+Accéder au dossier :
 
-```
-python cryptobox.py cesar chiffrer "Bonjour" -k 3
-python cryptobox.py cesar brute ERQMRXU            # clé la plus lisible
-python cryptobox.py cesar brute ERQMRXU --tous     # les 25 clés
-python cryptobox.py substitution chiffrer ATTAQUE -k QWERTYUIOPASDFGHJKLZXCVBNM
-python cryptobox.py transposition chiffrer RENDEZVOUSAMIDI -k PORTE
-python cryptobox.py transposition dechiffrer ESIEVMRZANOIDUD -k PORTE
+```bash
+cd CryptoBox-web
 ```
 
-Ajouter `--espaces` pour garder espaces et ponctuation.
+Installer les dépendances :
 
-## Tests
-
+```bash
+npm install
 ```
+
+Lancer le serveur de développement :
+
+```bash
+npm run dev
+```
+
+Pour générer la version de production :
+
+```bash
+npm run build
+```
+
+---
+
+## 🧪 Exemples d'utilisation
+
+### TP1
+
+| Algorithme | Message | Clé | Résultat |
+|---|---|---|---|
+| César | `BONJOUR` | 3 | `ERQMRXU` |
+| Substitution | `ATTAQUE` | `QWERTYUIOPASDFGHJKLZXCVBNM` | `QZZQJXT` |
+| Transposition | `RENDEZVOUSAMIDI` | `PORTE` | `ESIEVMRZANOIDUD` |
+
+### TP2 — Vigenère
+
+**Exemple 1 :**
+
+```text
+Message : ATTAQUE A L'AUBE
+Clé     : CLE
+Résultat: CEXCBYG L P'CFFG
+```
+
+**Exemple 2 :**
+
+```text
+Message : LA CLE, 14H
+Clé     : TP
+Résultat: EP VAX, 14W
+```
+
+---
+
+## 🧪 Tests
+
+Les tests permettent de vérifier le bon fonctionnement des algorithmes et la conformité des résultats avec les exemples attendus.
+
+### Python
+
+```bash
+cd CryptoBox-Python
 python -m unittest -v
 ```
 
-## Limites connues
+### Web
 
-- Au déchiffrement de la transposition, les `X` de remplissage restent à la fin
-  (ils sont indiscernables de vrais `X`).
-- Le choix automatique de la clé en force brute s'appuie sur des statistiques du
-  français : il peut se tromper sur un texte très court ou composé de noms propres ;
-  le tableau des 25 clés reste disponible.
->>>>>>> 34cb967899d93074073e7b4c27b848fce2614f27
+```bash
+cd CryptoBox-web
+npm run test
+```
+
+---
+
+## 👩‍💻 Réalisation
+
+**Projet réalisé dans le cadre des travaux pratiques BSD.**
+
+GitHub : [ChaimaHerkat](https://github.com/ChaimaHerkat)
+
+Repository : [Projet_BSD](https://github.com/ChaimaHerkat/Projet_BSD)
+
+---
+
+*CryptoBox — Exploring Classical Cryptography Through Implementation.*
