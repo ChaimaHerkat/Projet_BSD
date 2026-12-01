@@ -1,144 +1,215 @@
 # 🔐 CryptoBox — Classical Cryptography
 
-**CryptoBox** est une application dédiée à l'implémentation et à l'expérimentation des algorithmes de cryptographie classique.
-
-Ce projet a été réalisé dans le cadre des travaux pratiques de **BSD**, et évolue à travers deux parties :
-
-- **TP1 :** Implémentation des chiffrements classiques (César, substitution et transposition).
-- **TP2 :** Étude du chiffrement de Vigenère et de sa cryptanalyse.
-
-L'objectif est de comprendre le fonctionnement interne de ces algorithmes en développant leurs mécanismes sans utiliser de bibliothèques cryptographiques externes.
+\<p align="center">
+&#x20; \<strong>Implementation and Analysis of Classical Encryption Algorithms\</strong>
+&#x20; \<br>
+&#x20; \<em>Travaux pratiques BSD — TP1 & TP2\</em>
+\</p>
 
 ---
 
-## 📌 Table des matières
+## 📖 Présentation du projet
 
-- [Présentation du projet](#-présentation-du-projet)
-- [TP1 — Chiffrement classique](#-tp1--chiffrement-classique)
-- [TP2 — Chiffrement de Vigenère](#-tp2--chiffrement-de-vigenère)
-- [Architecture du projet](#-architecture-du-projet)
-- [Technologies utilisées](#-technologies-utilisées)
-- [Installation et exécution](#-installation-et-exécution)
-- [Exemples d'utilisation](#-exemples-dutilisation)
-- [Tests](#-tests)
+**CryptoBox** est une application dédiée à l'implémentation, à l'expérimentation et à l'analyse des algorithmes de cryptographie classique.
 
----
+Réalisé dans le cadre des travaux pratiques de **BSD**, ce projet est organisé autour de deux parties complémentaires :
 
-## 🎯 Présentation du projet
+- **TP1 — Chiffrement classique :** implémentation des chiffrements de César, de substitution monoalphabétique et de transposition par colonnes.
+- **TP2 — Chiffrement polyalphabétique :** implémentation du chiffrement de Vigenère et étude de sa cryptanalyse lorsque la clé est inconnue.
 
-CryptoBox regroupe plusieurs algorithmes de chiffrement et de déchiffrement classiques dans une interface interactive.
+L'objectif principal est de comprendre les mécanismes fondamentaux de la cryptographie classique à travers l'implémentation des algorithmes, l'expérimentation et l'analyse de leurs résultats.
 
-L'application permet de :
+Le dépôt propose deux interfaces :
 
-- Chiffrer et déchiffrer des messages.
-- Manipuler différentes méthodes de cryptographie classique.
-- Effectuer des recherches de clés lorsque celles-ci sont inconnues.
-- Étudier les résultats des algorithmes.
-- Comprendre les techniques de cryptanalyse fréquentielle.
-
-Le projet propose deux implémentations :
-- Une version Python.
-- Une version Web développée avec React et TypeScript.
+- Une application Python développée avec Streamlit.
+- Une application Web développée avec React et TypeScript.
 
 ---
 
-## 🔹 TP1 — Chiffrement classique
+## 📸 Aperçu de l'application
 
-Le premier TP consiste à implémenter trois algorithmes de chiffrement classiques.
+L'application propose une interface interactive permettant de sélectionner les algorithmes, de saisir les messages et les clés, puis de visualiser les résultats du chiffrement et du déchiffrement.
 
-### 1. Chiffrement de César
 
-Le chiffrement de César consiste à décaler chaque lettre de l'alphabet d'un nombre fixe de positions.
-
-**Fonctionnalités :**
-- Chiffrement avec une clé numérique.
-- Déchiffrement.
-- Attaque par force brute : test des 25 clés possibles.
-- Classement des résultats selon leur lisibilité.
-
-Formule :
-
-\[
-C=(M+k)\bmod 26
-\]
-
-### 2. Chiffrement par substitution monoalphabétique
-
-Chaque lettre de l'alphabet est remplacée par une autre lettre selon une clé de substitution.
-
-**Fonctionnalités :**
-- Chiffrement.
-- Déchiffrement.
-- Vérification de la validité de la clé (26 lettres distinctes).
-
-### 3. Transposition par colonnes
-
-Le message est écrit dans une grille dont le nombre de colonnes dépend de la longueur du mot-clé.
-
-Les colonnes sont ensuite lues selon l'ordre alphabétique des lettres de la clé.
-
-**Fonctionnalités :**
-- Chiffrement avec un mot-clé.
-- Déchiffrement.
-- Gestion des lettres de remplissage (`X`).
-- Gestion des lettres répétées dans le mot-clé.
 
 ---
 
-## 🔹 TP2 — Chiffrement de Vigenère
+# 🔹 TP1 — Chiffrement classique
 
-Le deuxième TP étend le projet avec le chiffrement polyalphabétique de Vigenère.
+Le premier TP porte sur l'étude et l'implémentation de trois méthodes de chiffrement classiques.
 
-Contrairement au chiffrement de César, Vigenère utilise une clé composée de plusieurs lettres, qui détermine le décalage appliqué à chaque caractère.
+## 1. Chiffrement de César
 
-### 1. Chiffrement
+Le chiffrement de César est une méthode de substitution qui consiste à décaler chaque lettre du message d'un nombre fixe de positions dans l'alphabet.
 
-Le chiffrement utilise la formule :
+**Fonctionnalités implémentées :**
 
-\[
+- Chiffrement à partir d'une clé numérique.
+- Déchiffrement à partir de la même clé.
+- Attaque par force brute permettant de tester les 25 décalages possibles.
+- Affichage des différentes possibilités de déchiffrement.
+
+**Formule de chiffrement :**
+
+[
+C_i=(M_i+k)\bmod 26
+]
+
+**Formule de déchiffrement :**
+
+[
+M_i=(C_i-k)\bmod 26
+]
+
+Où :
+
+- (M_i) représente la position de la lettre du message original.
+- (C_i) représente la position de la lettre chiffrée.
+- (k) représente la clé de décalage.
+
+### Captures d'écran
+
+**Chiffrement**
+
+
+
+**Déchiffrement**
+
+
+
+**Attaque par force brute**
+
+
+
+## 2. Chiffrement par substitution monoalphabétique
+
+La substitution monoalphabétique consiste à remplacer chaque lettre de l'alphabet par une autre lettre selon un alphabet de substitution défini par une clé.
+
+Chaque lettre conserve le même remplacement pendant toute l'opération de chiffrement.
+
+**Fonctionnalités implémentées :**
+
+- Chiffrement à partir d'une clé de substitution.
+- Déchiffrement à partir de la clé correspondante.
+- Vérification de la validité de la clé.
+- Utilisation d'un alphabet de substitution de 26 lettres distinctes.
+
+### Captures d'écran
+
+**Chiffrement**
+
+
+
+**Déchiffrement**
+
+
+
+## 3. Chiffrement par transposition en colonnes
+
+La transposition par colonnes consiste à réorganiser les caractères du message selon une grille construite à partir d'un mot-clé.
+
+Le message est écrit ligne par ligne dans la grille, puis les colonnes sont lues selon l'ordre alphabétique des lettres du mot-clé.
+
+**Fonctionnalités implémentées :**
+
+- Chiffrement à partir d'un mot-clé.
+- Déchiffrement à partir du même mot-clé.
+- Organisation du message dans une grille.
+- Gestion du remplissage lorsque le message ne complète pas la grille.
+- Prise en charge des lettres répétées dans le mot-clé.
+
+### Captures d'écran
+
+**Chiffrement**
+
+
+
+**Déchiffrement**
+
+
+
+---
+
+# 🔹 TP2 — Chiffrement de Vigenère
+
+Le deuxième TP introduit le chiffrement de Vigenère, une méthode de substitution polyalphabétique.
+
+Contrairement au chiffrement de César, qui utilise un décalage unique, Vigenère utilise une clé composée de plusieurs lettres. Chaque lettre de cette clé détermine le décalage appliqué à la lettre correspondante du message.
+
+## 1. Chiffrement de Vigenère
+
+Le chiffrement est effectué en utilisant la formule :
+
+[
 C_i=(M_i+K_i)\bmod 26
-\]
+]
 
-### 2. Déchiffrement
+Où :
 
-Le déchiffrement utilise la formule :
+- (M_i) représente la lettre du message original.
+- (K_i) représente la lettre de la clé répétée.
+- (C_i) représente la lettre obtenue après chiffrement.
 
-\[
+**Fonctionnalités :**
+
+- Saisie d'un message à chiffrer.
+- Saisie d'une clé alphabétique.
+- Répétition automatique de la clé selon la longueur du message.
+- Génération du texte chiffré.
+
+### Capture d'écran
+
+
+
+## 2. Déchiffrement de Vigenère
+
+Le déchiffrement permet de retrouver le message original à partir du texte chiffré et de la clé utilisée.
+
+La formule appliquée est :
+
+[
 M_i=(C_i-K_i)\bmod 26
-\]
+]
 
-### 3. Gestion du texte
+**Fonctionnalités :**
 
-La normalisation respecte les conventions suivantes :
+- Saisie du texte chiffré.
+- Utilisation de la clé correspondante.
+- Reconstruction du message original.
 
-- Conversion des lettres en majuscules.
-- Suppression des accents.
-- Conservation des espaces, chiffres et signes de ponctuation.
-- Avancement de la clé uniquement lorsqu'une lettre est traitée.
+### Capture d'écran
 
-### 4. Cryptanalyse de Vigenère
 
-Le projet intègre une méthode de cryptanalyse permettant de retrouver une clé inconnue à partir d'un texte chiffré.
 
-La méthode repose sur l'analyse fréquentielle :
+## 3. Cryptanalyse de Vigenère — Clé inconnue
 
-1. Suppression des caractères non alphabétiques pour l'analyse.
-2. Division du texte en plusieurs colonnes selon la longueur supposée de la clé.
-3. Analyse fréquentielle de chaque colonne.
-4. Hypothèse que la lettre la plus fréquente correspond à la lettre `E` en français.
-5. Calcul du décalage pour chaque colonne.
-6. Reconstruction de la clé.
-7. Déchiffrement du message pour examiner le résultat.
+Cette partie étudie la possibilité de retrouver une clé de chiffrement inconnue à partir d'un texte chiffré.
 
-Lorsque la longueur de la clé est inconnue, plusieurs longueurs sont testées, notamment de 2 à 10 caractères. Les résultats sont ensuite examinés selon leur lisibilité.
+La méthode repose sur l'analyse statistique des fréquences des lettres dans la langue française.
 
-**Remarque :** Cette méthode repose sur des hypothèses statistiques. Sa précision dépend notamment de la longueur du texte et de sa nature.
+### Principe de fonctionnement
+
+1. Extraction des caractères alphabétiques du texte chiffré.
+2. Estimation ou indication de la longueur de la clé.
+3. Répartition des lettres en groupes selon la longueur supposée de la clé.
+4. Analyse fréquentielle de chaque groupe.
+5. Estimation des décalages à partir des fréquences des lettres.
+6. Reconstruction d'une clé candidate.
+7. Déchiffrement du texte afin d'examiner le résultat obtenu.
+
+L'analyse fréquentielle exploite notamment la fréquence élevée de certaines lettres en français, comme la lettre E.
+
+**Remarque :** La réussite de cette méthode dépend de plusieurs facteurs, notamment la longueur du texte chiffré, la langue utilisée et la longueur réelle de la clé. Une estimation incorrecte peut conduire à une clé candidate ou à un texte déchiffré incorrect. La cryptanalyse fréquentielle ne garantit donc pas la récupération exacte de la clé.
+
+### Capture d'écran
+
+
 
 ---
 
 ## 📁 Architecture du projet
 
-Le dépôt est organisé en deux versions indépendantes :
+Le dépôt est organisé en deux applications indépendantes, accompagnées d'un dossier contenant les captures d'écran.
 
 ```text
 Projet_BSD/
@@ -151,47 +222,81 @@ Projet_BSD/
 │
 ├── CryptoBox-web/
 │   ├── src/
-│   │   ├── lib/
-│   │   ├── routes/
-│   │   └── ...
 │   ├── public/
 │   ├── package.json
+│   ├── package-lock.json
+│   ├── vite.config.ts
 │   └── ...
 │
+├── screenshots/
+│   ├── home.png
+│   ├── cesar-encrypt.png
+│   ├── cesar-decrypt.png
+│   ├── cesar-bruteforce.png
+│   ├── substitution-encrypt.png
+│   ├── substitution-decrypt.png
+│   ├── transposition-encrypt.png
+│   ├── transposition-decrypt.png
+│   ├── vigenere-encrypt.png
+│   ├── vigenere-decrypt.png
+│   └── vigenere-cryptanalysis.png
+│
+├── .gitignore
 └── README.md
 ```
 
 ### Version Python
 
-Contient l'implémentation des algorithmes et leur interface Streamlit.
+Le dossier `CryptoBox-Python` contient l'implémentation Python, l'interface Streamlit et les fichiers associés aux tests.
 
 ### Version Web
 
-Contient une interface interactive développée avec React et TypeScript, ainsi que l'implémentation des algorithmes côté Web.
+Le dossier `CryptoBox-web` contient l'application Web développée avec React et TypeScript, organisée autour de ses composants et de ses fonctionnalités.
+
+### Captures d'écran
+
+Le dossier `screenshots` regroupe les illustrations des différentes fonctionnalités de l'application utilisées dans cette documentation.
 
 ---
 
 ## 🛠 Technologies utilisées
 
-| Technologie | Utilisation |
-|---|---|
-| Python | Implémentation des algorithmes |
-| Streamlit | Interface Python |
-| TypeScript | Logique de la version Web |
-| React | Interface utilisateur Web |
-| Vite | Environnement de développement |
-| CSS / Tailwind CSS | Mise en forme |
-| Git & GitHub | Gestion du projet |
+| Technologie | Rôle dans le projet                |
+| ----------- | ---------------------------------- |
+| Python      | Implémentation des algorithmes     |
+| Streamlit   | Interface utilisateur Python       |
+| React       | Développement de l'interface Web   |
+| TypeScript  | Implémentation côté Web            |
+| Vite        | Environnement de développement Web |
+| CSS         | Présentation et mise en forme      |
+| Git         | Gestion des versions               |
+| GitHub      | Hébergement et collaboration       |
 
-**Contrainte importante :** Les algorithmes cryptographiques sont implémentés manuellement, sans recours à des bibliothèques de cryptographie.
+**Contrainte de développement :** Les mécanismes des algorithmes de chiffrement classique sont implémentés manuellement, sans utiliser de bibliothèque cryptographique externe pour effectuer les opérations de chiffrement et de déchiffrement.
 
 ---
 
 ## 🚀 Installation et exécution
 
-### 1. Version Python
+### Prérequis
 
-Accéder au dossier :
+Avant de commencer, vérifier que les outils suivants sont installés :
+
+- Python 3.
+- pip.
+- Node.js et npm.
+- Git.
+
+### 1. Cloner le dépôt
+
+```bash
+git clone https://github.com/ChaimaHerkat/Projet_BSD.git
+cd Projet_BSD
+```
+
+### 2. Lancer la version Python
+
+Accéder au dossier Python :
 
 ```bash
 cd CryptoBox-Python
@@ -203,15 +308,15 @@ Installer les dépendances :
 pip install -r requirements.txt
 ```
 
-Lancer l'application :
+Lancer l'application Streamlit :
 
 ```bash
 streamlit run app.py
 ```
 
-### 2. Version Web
+### 3. Lancer la version Web
 
-Accéder au dossier :
+Depuis la racine du projet :
 
 ```bash
 cd CryptoBox-web
@@ -239,46 +344,62 @@ npm run build
 
 ## 🧪 Exemples d'utilisation
 
-### TP1
+Les exemples suivants permettent de vérifier le fonctionnement des algorithmes.
 
-| Algorithme | Message | Clé | Résultat |
-|---|---|---|---|
-| César | `BONJOUR` | 3 | `ERQMRXU` |
-| Substitution | `ATTAQUE` | `QWERTYUIOPASDFGHJKLZXCVBNM` | `QZZQJXT` |
-| Transposition | `RENDEZVOUSAMIDI` | `PORTE` | `ESIEVMRZANOIDUD` |
+### TP1 — César
+
+| Paramètre        | Valeur    |
+| ---------------- | --------- |
+| Message original | `BONJOUR` |
+| Clé              | `3`       |
+| Message chiffré  | `ERQMRXU` |
+
+### TP1 — Substitution
+
+| Paramètre        | Valeur                       |
+| ---------------- | ---------------------------- |
+| Message original | `ATTAQUE`                    |
+| Clé              | `QWERTYUIOPASDFGHJKLZXCVBNM` |
+| Message chiffré  | `QZZQJXT`                    |
+
+### TP1 — Transposition par colonnes
+
+| Paramètre        | Valeur            |
+| ---------------- | ----------------- |
+| Message original | `RENDEZVOUSAMIDI` |
+| Mot-clé          | `PORTE`           |
+| Message chiffré  | `ESIEVMRZANOIDUD` |
+
+Cet exemple utilise une grille de cinq colonnes, sans remplissage supplémentaire, et une lecture des colonnes dans l'ordre alphabétique du mot-clé.
 
 ### TP2 — Vigenère
 
-**Exemple 1 :**
+| Paramètre        | Valeur    |
+| ---------------- | --------- |
+| Message original | `ATTAQUE` |
+| Clé              | `CLE`     |
+| Message chiffré  | `CEXCBYG` |
 
-```text
-Message : ATTAQUE A L'AUBE
-Clé     : CLE
-Résultat: CEXCBYG L P'CFFG
-```
-
-**Exemple 2 :**
-
-```text
-Message : LA CLE, 14H
-Clé     : TP
-Résultat: EP VAX, 14W
-```
+Le déchiffrement du texte `CEXCBYG` avec la clé `CLE` permet de retrouver `ATTAQUE`.
 
 ---
 
-## 🧪 Tests
+## 🧪 Tests et validation
 
-Les tests permettent de vérifier le bon fonctionnement des algorithmes et la conformité des résultats avec les exemples attendus.
+Les tests permettent de vérifier le comportement des algorithmes et de détecter d'éventuelles erreurs.
 
-### Python
+### Tests Python
+
+Depuis la racine du dépôt :
 
 ```bash
 cd CryptoBox-Python
 python -m unittest -v
 ```
 
-### Web
+### Tests Web
+
+Depuis la racine du dépôt :
 
 ```bash
 cd CryptoBox-web
@@ -289,12 +410,12 @@ npm run test
 
 ## 👩‍💻 Réalisation
 
-**Projet réalisé dans le cadre des travaux pratiques BSD.**
+**Projet réalisé dans le cadre des travaux pratiques de BSD.**
 
-GitHub : [ChaimaHerkat](https://github.com/ChaimaHerkat)
+**GitHub :** [ChaimaHerkat](https://github.com/ChaimaHerkat)
 
-Repository : [Projet_BSD](https://github.com/ChaimaHerkat/Projet_BSD)
+**Repository :** [CryptoBox — Projet_BSD](https://github.com/ChaimaHerkat/Projet_BSD)
 
 ---
 
-*CryptoBox — Exploring Classical Cryptography Through Implementation.*
+\<p align="center">   \<strong>CryptoBox\</strong>   \<br>   \<em>Exploring Classical Cryptography Through Implementation.\</em> \</p>
