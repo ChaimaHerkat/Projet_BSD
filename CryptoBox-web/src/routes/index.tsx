@@ -42,6 +42,7 @@ function Index() {
   const [mot, setMot] = useState("");
   const [cleVig, setCleVig] = useState("");
   const [longueur, setLongueur] = useState("");
+  const [chi2, setChi2] = useState(false); // option : méthode χ² (par défaut : lettre la plus fréquente = E)
   const [tout, setTout] = useState(false);
 
   const effectiveMode: Mode = algo !== "cesar" && algo !== "vigenere" && mode === "brute" ? "chiffrer" : mode;
@@ -78,12 +79,12 @@ function Index() {
     if (nb < 2) return null;
     const L = auto ? V.trouverLongueur(texte) : saisie;
     try {
-      const cle = V.casserVigenere(texte, L);
+      const cle = chi2 ? V.casserVigenereChi2(texte, L) : V.casserVigenere(texte, L);
       return { cle, clair: V.vigenereDechiffrer(texte, cle), nb, L, auto, erreur: "" };
     } catch (e) {
       return { cle: "", clair: "", nb, L, auto, erreur: (e as Error).message };
     }
-  }, [algo, effectiveMode, texte, longueur]);
+  }, [algo, effectiveMode, texte, longueur, chi2]);
 
   const prepare = C.preparer(texte, garder);
   const copier = (t: string) => { navigator.clipboard.writeText(t); toast.success("Copié dans le presse-papiers"); };
@@ -207,7 +208,13 @@ function Index() {
                     {casseur && casseur.auto && (
                       <p className="mt-2 text-sm text-primary">Longueur détectée automatiquement : L = {casseur.L}</p>
                     )}
-                    <p className="mt-2 text-xs text-muted-foreground">Le texte doit être assez long (environ 400 mots) pour que la fréquence des lettres soit fiable.</p>
+                    <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm">
+                      <input type="checkbox" checked={chi2} onChange={(e) => setChi2(e.target.checked)} className="accent-primary" />
+                      Utiliser la méthode χ² (option)
+                    </label>
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      Méthode par défaut : la lettre la plus fréquente de chaque colonne est un E chiffré. Le texte doit être assez long (environ 400 mots) pour que la fréquence des lettres soit fiable.
+                    </p>
                   </div>
                 )}
               </section>

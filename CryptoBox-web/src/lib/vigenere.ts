@@ -29,9 +29,6 @@ function decaler(texte: string, cle: string, signe: 1 | -1): string {
 export const vigenereChiffrer = (texte: string, cle: string) => decaler(texte, cle, 1);
 export const vigenereDechiffrer = (texte: string, cle: string) => decaler(texte, cle, -1);
 
-/** Retrouve la clé de longueur L : lettre la plus fréquente de chaque colonne = un E chiffré. */
-
-
 const FREQ_FR = [
   7.64, 0.9, 3.26, 3.67, 14.72, 1.07, 0.87, 0.74, 7.53, 0.61, 0.05, 5.46, 2.97,
   7.1, 5.8, 2.52, 1.36, 6.69, 7.95, 7.24, 6.31, 1.84, 0.05, 0.43, 0.13, 0.33,
@@ -68,8 +65,26 @@ export function trouverLongueur(texte: string, max = 20, seuil = 0.07): number {
   return meilleur;
 }
 
-/** Clé de longueur L : pour chaque colonne, le décalage dont les fréquences collent le mieux au français (χ²). */
+/**
+ * MÉTHODE DEMANDÉE (TP partie B) : clé de longueur L.
+ * Pour chaque colonne, la lettre la plus fréquente est un E chiffré :
+ * décalage = (lettre - E) mod 26, et la lettre de clé est la lettre de rang décalage (A = 0).
+ */
 export function casserVigenere(texte: string, L: number): string {
+  const t = lettresSeules(texte);
+  if (L < 1 || t.length < L) throw new Error("Texte trop court pour cette longueur de clé.");
+  let cle = "";
+  for (let j = 0; j < L; j++) {
+    const freq = new Array(26).fill(0);
+    for (let p = j; p < t.length; p += L) freq[t.charCodeAt(p) - A]++;
+    const plusFrequente = freq.indexOf(Math.max(...freq)); // rang de la lettre la plus fréquente
+    cle += String.fromCharCode(((plusFrequente - 4 + 26) % 26) + A); // 4 = rang de E
+  }
+  return cle;
+}
+
+/** OPTION : clé de longueur L par χ² (compare les fréquences de chaque colonne à celles du français). */
+export function casserVigenereChi2(texte: string, L: number): string {
   const t = lettresSeules(texte);
   if (t.length < L) throw new Error("Texte trop court pour cette longueur de clé.");
   let cle = "";
@@ -93,8 +108,8 @@ export function casserVigenere(texte: string, L: number): string {
 }
 
 /** Tout automatique : longueur inconnue -> clé -> texte clair. */
-export function casserVigenereAuto(texte: string) {
+export function casserVigenereAuto(texte: string, chi2 = false) {
   const L = trouverLongueur(texte);
-  const cle = casserVigenere(texte, L);
+  const cle = chi2 ? casserVigenereChi2(texte, L) : casserVigenere(texte, L);
   return { L, cle, clair: vigenereDechiffrer(texte, cle) };
 }
