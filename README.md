@@ -17,10 +17,7 @@ Le projet est organisé autour de deux TP complémentaires :
 | **TP1** | Chiffrement classique | César, substitution monoalphabétique, transposition par colonnes |
 | **TP2** | Chiffrement polyalphabétique | Vigenère + cryptanalyse à clé inconnue |
 
-Le dépôt propose **deux interfaces** pour les mêmes algorithmes :
-
-- une application **Python** (Streamlit) ;
-- une application **Web** (React + TypeScript).
+L'application est une **application Web** développée avec React et TypeScript.
 
 > **Contrainte du TP** : tous les algorithmes sont implémentés **manuellement**, sans bibliothèque cryptographique externe.
 
@@ -33,7 +30,7 @@ Le dépôt propose **deux interfaces** pour les mêmes algorithmes :
 La réalisation de chaque TP suit les mêmes étapes :
 
 1. **Étude théorique** de l'algorithme (principe, formule, espace des clés).
-2. **Implémentation du cœur** de l'algorithme dans un module indépendant de l'interface (`cryptobox.py` pour Python, modules TypeScript pour le Web).
+2. **Implémentation du cœur** de l'algorithme dans des modules TypeScript indépendants de l'interface (dossier `src/lib/`).
 3. **Validation de la clé et des entrées** avant tout traitement.
 4. **Tests unitaires** sur des exemples calculés à la main.
 5. **Intégration dans l'interface** (saisie du message, de la clé, affichage du résultat).
@@ -217,11 +214,6 @@ Résultat : **`CEXCBYG`**.
 
 ```
 Projet_BSD/
-├── CryptoBox-Python/
-│   ├── app.py               # interface Streamlit
-│   ├── cryptobox.py         # algorithmes (César, substitution, transposition, Vigenère)
-│   ├── test_cryptobox.py    # tests unitaires
-│   └── requirements.txt
 ├── CryptoBox-web/
 │   ├── src/                 # composants et logique TypeScript
 │   ├── public/
@@ -237,9 +229,7 @@ Projet_BSD/
 
 | Technologie | Rôle |
 |-------------|------|
-| Python | Implémentation des algorithmes |
-| Streamlit | Interface Python |
-| React + TypeScript | Interface Web |
+| React + TypeScript | Implémentation des algorithmes et interface Web |
 | Vite | Environnement de développement Web |
 | CSS | Mise en forme |
 | Git / GitHub | Versionnement et collaboration |
@@ -248,22 +238,12 @@ Projet_BSD/
 
 ## 🚀 Installation et exécution
 
-**Prérequis** : Python 3, pip, Node.js + npm, Git.
+**Prérequis** : Node.js + npm, Git.
 
 ```bash
 git clone https://github.com/ChaimaHerkat/Projet_BSD.git
 cd Projet_BSD
 ```
-
-**Version Python**
-
-```bash
-cd CryptoBox-Python
-pip install -r requirements.txt
-streamlit run app.py
-```
-
-**Version Web**
 
 ```bash
 cd CryptoBox-web
@@ -286,11 +266,6 @@ npm run build      # production
 ## ✅ Tests
 
 ```bash
-# Python
-cd CryptoBox-Python
-python -m unittest -v
-
-# Web
 cd CryptoBox-web
 npm run test
 ```
