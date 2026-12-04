@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { Copy, Dices, KeyRound, Lock, LockOpen, ShieldCheck, Shuffle, Columns3, Search, Layers, Plus, X, Key } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Copy, Dices, KeyRound, Lock, LockOpen, ShieldCheck, Shuffle, Columns3, Search, Layers, Plus, X, Key, Binary, Fingerprint } from "lucide-react";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 import * as C from "@/lib/cryptobox";
 import * as V from "@/lib/vigenere";
+import * as R from "@/lib/rsa";
+import * as H from "@/lib/sha256";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -20,7 +22,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type Algo = "cesar" | "substitution" | "transposition" | "vigenere" | "multi";
+type Algo = "cesar" | "substitution" | "transposition" | "vigenere" | "rsa" | "sha256" | "multi";
 type Mode = "chiffrer" | "dechiffrer" | "brute";
 
 const ALGOS: { id: Algo; label: string; desc: string; icon: typeof Lock }[] = [
@@ -28,6 +30,8 @@ const ALGOS: { id: Algo; label: string; desc: string; icon: typeof Lock }[] = [
   { id: "substitution", label: "Substitution", desc: "Alphabet de 26 lettres", icon: Shuffle },
   { id: "transposition", label: "Transposition", desc: "Colonnes par mot-clé", icon: Columns3 },
   { id: "vigenere", label: "Vigenère", desc: "Clé répétée sur les lettres", icon: Key },
+  { id: "rsa", label: "RSA jouet", desc: "c = mᵉ mod n", icon: Binary },
+  { id: "sha256", label: "SHA-256", desc: "Empreinte de 256 bits", icon: Fingerprint },
   { id: "multi", label: "Multi-couches", desc: "Couches enchaînées", icon: Layers },
 ];
 
@@ -101,12 +105,12 @@ function Index() {
       <header className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div>
           <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1 font-mono text-xs text-muted-foreground">
-            <ShieldCheck className="h-3.5 w-3.5 text-primary" /> Aucune bibliothèque crypto · tout est codé à la main
+            <ShieldCheck className="h-3.5 w-3.5 text-primary" /> Algorithmes codés à la main · SHA-256 via la bibliothèque standard
           </div>
           <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
             Crypto<span className="text-primary">Box</span>
           </h1>
-          <p className="mt-2 max-w-xl text-muted-foreground">Chiffrement classique : César, substitution, transposition par colonnes et challenge multi-couches.</p>
+          <p className="mt-2 max-w-xl text-muted-foreground">Chiffrement classique, Vigenère, RSA jouet, empreintes SHA-256 et challenge multi-couches.</p>
         </div>
       </header>
 
@@ -127,7 +131,15 @@ function Index() {
               </button>
             );
           })}
-          {algo === "vigenere" ? (
+          {algo === "rsa" ? (
+            <div className="mt-6 rounded-xl border border-border bg-card/40 p-4 text-sm text-muted-foreground">
+              A = 0 … Z = 25, chaque lettre est chiffrée seule. <span className="font-mono text-foreground">p = 5, q = 11, e = 3 : n = 55, d = 27</span> · <span className="font-mono text-primary">BSD → 1 2 27</span>
+            </div>
+          ) : algo === "sha256" ? (
+            <div className="mt-6 rounded-xl border border-border bg-card/40 p-4 text-sm text-muted-foreground">
+              Hacher n'est pas chiffrer : pas de clé, pas de retour en arrière. <span className="font-mono text-foreground">abc</span> → <span className="font-mono text-primary">ba7816bf…15ad</span>
+            </div>
+          ) : algo === "vigenere" ? (
             <div className="mt-6 rounded-xl border border-border bg-card/40 p-4 text-sm text-muted-foreground">
               Majuscules sans accents. Espaces, chiffres et ponctuation sont recopiés tels quels, et la clé n'avance que sur les lettres. <span className="font-mono text-foreground">Clé CLE : ATTAQUE A L'AUBE</span> → <span className="font-mono text-primary">CEXCBYG L P'CFFG</span>
             </div>
@@ -141,6 +153,10 @@ function Index() {
         <main className="space-y-6">
           {algo === "multi" ? (
             <MultiCouches />
+          ) : algo === "rsa" ? (
+            <RsaPanel />
+          ) : algo === "sha256" ? (
+            <HashPanel />
           ) : (
             <>
               <section className="rounded-2xl border border-border bg-card/80 p-6 backdrop-blur">
@@ -499,5 +515,250 @@ function Grille({ texte, mot }: { texte: string; mot: string }) {
         <tbody>{lignes.map((l, r) => <tr key={r}>{[...l].map((c, i) => <td key={i} className="border border-border px-3 py-1 text-center">{c}</td>)}</tr>)}</tbody>
       </table>
     </div>
+  );
+}
+
+// ------------------------------------------------------------- RSA jouet
+const entier = (s: string) => (/^\d+$/.test(s.trim()) ? parseInt(s.trim(), 10) : NaN);
+const listeNombres = (s: string) => s.split(/[\s,;]+/).filter(Boolean).map((x) => (/^\d+$/.test(x) ? parseInt(x, 10) : NaN));
+const N_MAX = 2_000_000; // RSA jouet : limite pour que le navigateur reste fluide
+const EXP_MAX = 1_000_000;
+
+type Cles = { erreur: string } | { erreur?: undefined; n: number; phi: number; e: number; d: number; avert: string } | null;
+type Op = { erreur: string } | { erreur?: undefined; nombres: number[]; mot: string } | null;
+type Casse = { erreur: string } | { erreur?: undefined; p: number; q: number; phi: number; d: number; mot: string } | null;
+
+function RsaPanel() {
+  const copier = (t: string) => { navigator.clipboard.writeText(t); toast.success("Copié dans le presse-papiers"); };
+  const carte = "rounded-2xl border border-border bg-card/80 p-6 backdrop-blur";
+  const titre = "mb-4 font-mono text-xs uppercase tracking-widest text-primary";
+
+  // 1) Fabriquer les clés
+  const [p, setP] = useState("");
+  const [q, setQ] = useState("");
+  const [e, setE] = useState("");
+  const cles = useMemo<Cles>(() => {
+    const P = entier(p), Q = entier(q), E = entier(e);
+    if (Number.isNaN(P) || Number.isNaN(Q) || Number.isNaN(E)) return null;
+    if (P < 2 || Q < 2 || E < 2) return { erreur: "p, q et e doivent être supérieurs ou égaux à 2." };
+    if (P * Q <= 25) return { erreur: "Il faut n > 25." };
+    if (P * Q > N_MAX) return { erreur: `RSA jouet : n = p × q doit rester inférieur ou égal à ${N_MAX.toLocaleString("fr-FR")}.` };
+    try {
+      const r = R.fabriquerCles(P, Q, E);
+      return { n: P * Q, phi: r.phi, e: E, d: r.d, avert: !R.estPremier(P) || !R.estPremier(Q) ? "Attention : p et q devraient être des nombres premiers." : "" };
+    } catch (err) {
+      return { erreur: (err as Error).message };
+    }
+  }, [p, q, e]);
+
+  // 2) Chiffrer / Déchiffrer
+  const [mode, setMode] = useState<"chiffrer" | "dechiffrer">("chiffrer");
+  const [n2, setN2] = useState("");
+  const [exp, setExp] = useState("");
+  const [entree, setEntree] = useState("");
+  const op = useMemo<Op>(() => {
+    const N = entier(n2), X = entier(exp);
+    if (!entree.trim() || Number.isNaN(N) || Number.isNaN(X)) return null;
+    if (N <= 25) return { erreur: "Il faut n > 25." };
+    if (X > EXP_MAX) return { erreur: `Exposant trop grand pour un RSA jouet (maximum ${EXP_MAX.toLocaleString("fr-FR")}).` };
+    const brut = entree.trim();
+    const nums = mode === "chiffrer" && !/\d/.test(brut) ? R.motVersNombres(brut) : listeNombres(brut);
+    if (nums.length === 0 || nums.some((x) => Number.isNaN(x))) return { erreur: mode === "chiffrer" ? "Entrez un mot (lettres) ou des nombres séparés par des espaces." : "Entrez des nombres séparés par des espaces." };
+    if (nums.some((x) => x >= N)) return { erreur: "Chaque nombre doit être strictement plus petit que n." };
+    if (mode === "chiffrer") return { nombres: nums.map((m) => R.chiffrer(m, X, N)), mot: "" };
+    const clair = nums.map((c) => R.dechiffrer(c, X, N));
+    return { nombres: clair, mot: R.nombresVersMot(clair) };
+  }, [mode, n2, exp, entree]);
+
+  const utiliserCles = () => {
+    if (!cles || cles.erreur !== undefined) return;
+    setN2(String(cles.n));
+    setExp(String(mode === "chiffrer" ? cles.e : cles.d));
+  };
+
+  // 3) Casser RSA
+  const [n3, setN3] = useState("");
+  const [e3, setE3] = useState("");
+  const [c3, setC3] = useState("");
+  const casse = useMemo<Casse>(() => {
+    const N = entier(n3), E = entier(e3);
+    if (Number.isNaN(N) || Number.isNaN(E)) return null;
+    if (N <= 25) return { erreur: "Il faut n > 25." };
+    if (N > N_MAX) return { erreur: `RSA jouet : n doit rester inférieur ou égal à ${N_MAX.toLocaleString("fr-FR")}.` };
+    if (E < 2 || E > EXP_MAX) return { erreur: "e invalide." };
+    try {
+      const k = R.casserRsa(N, E);
+      const nums = listeNombres(c3);
+      const valides = c3.trim() !== "" && nums.every((x) => !Number.isNaN(x) && x < N);
+      return { ...k, mot: valides ? R.dechiffrerMot(nums, k.d, N) : "" };
+    } catch (err) {
+      return { erreur: (err as Error).message };
+    }
+  }, [n3, e3, c3]);
+
+  return (
+    <>
+      <section className={carte}>
+        <p className={titre}>1 · Fabriquer les clés</p>
+        <div className="flex flex-wrap gap-4">
+          <Field label="p"><input inputMode="numeric" value={p} onChange={(ev) => setP(ev.target.value)} placeholder="Ex : 5" className="input-field w-32" /></Field>
+          <Field label="q"><input inputMode="numeric" value={q} onChange={(ev) => setQ(ev.target.value)} placeholder="Ex : 11" className="input-field w-32" /></Field>
+          <Field label="e"><input inputMode="numeric" value={e} onChange={(ev) => setE(ev.target.value)} placeholder="Ex : 3" className="input-field w-32" /></Field>
+        </div>
+        {cles && cles.erreur !== undefined && <p className="mt-4 text-sm text-destructive">{cles.erreur}</p>}
+        {cles && cles.erreur === undefined && (
+          <div className="mt-5 space-y-1 rounded-xl border border-primary/30 bg-card/60 p-4 font-mono text-sm">
+            <p>n = {cles.n} · φ = {cles.phi}</p>
+            <p>Clé publique : <span className="text-primary">(n = {cles.n}, e = {cles.e})</span></p>
+            <p>Clé privée : <span className="text-primary">(n = {cles.n}, d = {cles.d})</span></p>
+            {cles.avert && <p className="text-destructive">{cles.avert}</p>}
+          </div>
+        )}
+      </section>
+
+      <section className={carte}>
+        <p className={titre}>2 · Chiffrer / Déchiffrer</p>
+        <div className="mb-5 inline-flex rounded-lg border border-border bg-secondary p-1">
+          {([["chiffrer", "Chiffrer", Lock], ["dechiffrer", "Déchiffrer", LockOpen]] as const).map(([id, label, Icon]) => (
+            <button key={id} onClick={() => setMode(id)}
+              className={`flex items-center gap-2 rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${mode === id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+              <Icon className="h-4 w-4" /> {label}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-end gap-4">
+          <Field label="n"><input inputMode="numeric" value={n2} onChange={(ev) => setN2(ev.target.value)} placeholder="Ex : 55" className="input-field w-32" /></Field>
+          <Field label={mode === "chiffrer" ? "e (clé publique)" : "d (clé privée)"}><input inputMode="numeric" value={exp} onChange={(ev) => setExp(ev.target.value)} placeholder={mode === "chiffrer" ? "Ex : 3" : "Ex : 27"} className="input-field w-40" /></Field>
+          {cles && cles.erreur === undefined && <button onClick={utiliserCles} className="btn-ghost">Utiliser les clés de l'étape 1</button>}
+        </div>
+        <div className="mt-5">
+          <label className="mb-2 block text-sm font-medium">{mode === "chiffrer" ? "Mot (A = 0 … Z = 25) ou nombres séparés par des espaces" : "Nombres chiffrés, séparés par des espaces"}</label>
+          <textarea value={entree} onChange={(ev) => setEntree(ev.target.value)} rows={3} placeholder={mode === "chiffrer" ? "Ex : BSD" : "Ex : 1 2 27"}
+            className="w-full resize-y rounded-xl border border-input bg-background/60 p-4 font-mono text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-ring/30" />
+        </div>
+        {op && op.erreur !== undefined && <p className="mt-4 text-sm text-destructive">{op.erreur}</p>}
+        {op && op.erreur === undefined && (
+          <div className="mt-5 rounded-xl border border-primary/30 bg-card/60 p-4">
+            <div className="mb-2 flex items-center justify-between">
+              <p className="font-mono text-xs uppercase tracking-widest text-primary">Résultat</p>
+              <button onClick={() => copier(mode === "dechiffrer" && op.mot ? op.mot : op.nombres.join(" "))} className="btn-ghost"><Copy className="h-4 w-4" /> Copier</button>
+            </div>
+            {mode === "dechiffrer" && op.mot && <p className="break-all font-mono text-2xl font-semibold tracking-wider">{op.mot}</p>}
+            <p className={`break-all font-mono ${mode === "dechiffrer" && op.mot ? "mt-2 text-sm text-muted-foreground" : "text-2xl font-semibold tracking-wider"}`}>{op.nombres.join(" ")}</p>
+          </div>
+        )}
+      </section>
+
+      <section className={carte}>
+        <p className={titre}>3 · Casser une petite clé (factoriser n)</p>
+        <div className="flex flex-wrap gap-4">
+          <Field label="n (clé publique)"><input inputMode="numeric" value={n3} onChange={(ev) => setN3(ev.target.value)} placeholder="Ex : 55" className="input-field w-40" /></Field>
+          <Field label="e (clé publique)"><input inputMode="numeric" value={e3} onChange={(ev) => setE3(ev.target.value)} placeholder="Ex : 3" className="input-field w-40" /></Field>
+        </div>
+        <div className="mt-5">
+          <label className="mb-2 block text-sm font-medium">Message chiffré (nombres séparés par des espaces)</label>
+          <textarea value={c3} onChange={(ev) => setC3(ev.target.value)} rows={3} placeholder="Ex : 1 2 27"
+            className="w-full resize-y rounded-xl border border-input bg-background/60 p-4 font-mono text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-ring/30" />
+        </div>
+        {casse && casse.erreur !== undefined && <p className="mt-4 text-sm text-destructive">{casse.erreur}</p>}
+        {casse && casse.erreur === undefined && (
+          <div className="mt-5 rounded-xl border border-primary/30 bg-card/60 p-4">
+            <p className="font-mono text-sm">p = {casse.p} · q = {casse.q} · φ = {casse.phi} · <span className="text-primary">d = {casse.d}</span></p>
+            {casse.mot && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                <p className="break-all font-mono text-2xl font-semibold tracking-wider">{casse.mot}</p>
+                <button onClick={() => copier(casse.mot)} className="btn-ghost"><Copy className="h-4 w-4" /> Copier</button>
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+    </>
+  );
+}
+
+// ------------------------------------------------------------- SHA-256
+function HashPanel() {
+  const copier = (t: string) => { navigator.clipboard.writeText(t); toast.success("Copié dans le presse-papiers"); };
+  const carte = "rounded-2xl border border-border bg-card/80 p-6 backdrop-blur";
+  const titre = "mb-4 font-mono text-xs uppercase tracking-widest text-primary";
+  const zone = "break-all rounded-xl border border-primary/30 bg-card/60 p-4 font-mono text-sm";
+
+  const [texte, setTexte] = useState("");
+  const [empTexte, setEmpTexte] = useState("");
+  const [fichier, setFichier] = useState<File | null>(null);
+  const [empFichier, setEmpFichier] = useState("");
+  const [f1, setF1] = useState<File | null>(null);
+  const [f2, setF2] = useState<File | null>(null);
+  const [cmp, setCmp] = useState<{ h1: string; h2: string } | null>(null);
+  const [erreur, setErreur] = useState("");
+
+  useEffect(() => {
+    let actif = true;
+    H.sha256Texte(texte).then((h) => { if (actif) { setEmpTexte(h); setErreur(""); } }).catch((err: Error) => { if (actif) setErreur(err.message); });
+    return () => { actif = false; };
+  }, [texte]);
+
+  useEffect(() => {
+    if (!fichier) { setEmpFichier(""); return; }
+    let actif = true;
+    H.sha256Fichier(fichier).then((h) => { if (actif) setEmpFichier(h); }).catch((err: Error) => { if (actif) setErreur(err.message); });
+    return () => { actif = false; };
+  }, [fichier]);
+
+  useEffect(() => {
+    if (!f1 || !f2) { setCmp(null); return; }
+    let actif = true;
+    Promise.all([H.sha256Fichier(f1), H.sha256Fichier(f2)]).then(([h1, h2]) => { if (actif) setCmp({ h1, h2 }); }).catch((err: Error) => { if (actif) setErreur(err.message); });
+    return () => { actif = false; };
+  }, [f1, f2]);
+
+  return (
+    <>
+      {erreur && <section className="rounded-2xl border border-destructive/40 bg-card/80 p-6"><p className="text-sm text-destructive">{erreur}</p></section>}
+
+      <section className={carte}>
+        <p className={titre}>1 · Empreinte d'un texte</p>
+        <textarea value={texte} onChange={(ev) => setTexte(ev.target.value)} rows={3} placeholder="Écrivez un texte (vide = empreinte du texte vide)…"
+          className="w-full resize-y rounded-xl border border-input bg-background/60 p-4 font-mono text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-ring/30" />
+        <div className="mb-2 mt-4 flex items-center justify-between">
+          <p className="font-mono text-xs uppercase tracking-widest text-primary">SHA-256</p>
+          {empTexte && <button onClick={() => copier(empTexte)} className="btn-ghost"><Copy className="h-4 w-4" /> Copier</button>}
+        </div>
+        <p className={zone}>{empTexte || "—"}</p>
+      </section>
+
+      <section className={carte}>
+        <p className={titre}>2 · Empreinte d'un fichier</p>
+        <input type="file" onChange={(ev) => setFichier(ev.target.files?.[0] ?? null)} className="block w-full text-sm file:mr-4 file:rounded-lg file:border file:border-border file:bg-secondary file:px-4 file:py-2 file:text-sm" />
+        {fichier && (
+          <>
+            <p className="mb-2 mt-4 font-mono text-xs text-muted-foreground">{fichier.name} · {fichier.size.toLocaleString("fr-FR")} octets</p>
+            <div className="mb-2 flex items-center justify-between">
+              <p className="font-mono text-xs uppercase tracking-widest text-primary">SHA-256</p>
+              {empFichier && <button onClick={() => copier(empFichier)} className="btn-ghost"><Copy className="h-4 w-4" /> Copier</button>}
+            </div>
+            <p className={zone}>{empFichier || "Calcul…"}</p>
+          </>
+        )}
+      </section>
+
+      <section className={carte}>
+        <p className={titre}>3 · Comparer deux fichiers</p>
+        <div className="grid gap-4 md:grid-cols-2">
+          <Field label="Fichier 1"><input type="file" onChange={(ev) => setF1(ev.target.files?.[0] ?? null)} className="block w-full text-sm file:mr-4 file:rounded-lg file:border file:border-border file:bg-secondary file:px-4 file:py-2 file:text-sm" /></Field>
+          <Field label="Fichier 2"><input type="file" onChange={(ev) => setF2(ev.target.files?.[0] ?? null)} className="block w-full text-sm file:mr-4 file:rounded-lg file:border file:border-border file:bg-secondary file:px-4 file:py-2 file:text-sm" /></Field>
+        </div>
+        {cmp && (
+          <div className="mt-5 space-y-3">
+            <p className={`inline-block rounded-lg px-3 py-1 font-mono text-sm font-bold ${cmp.h1 === cmp.h2 ? "bg-primary text-primary-foreground" : "bg-destructive text-destructive-foreground"}`}>
+              {cmp.h1 === cmp.h2 ? "Identiques : même empreinte" : "Modifiés : empreintes différentes"}
+            </p>
+            <p className={zone}>{cmp.h1}</p>
+            <p className={zone}>{cmp.h2}</p>
+          </div>
+        )}
+      </section>
+    </>
   );
 }
