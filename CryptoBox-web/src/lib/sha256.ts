@@ -22,3 +22,32 @@ export async function sha256Fichier(fichier: File): Promise<string> {
 export async function memesFichiers(f1: File, f2: File): Promise<boolean> {
   return (await sha256Fichier(f1)) === (await sha256Fichier(f2));
 }
+
+/**
+ * Bonus : force brute sur un mot de passe de 4 lettres majuscules (AAAA ... ZZZZ)
+ * à partir de son empreinte SHA-256. onProgress permet d'afficher une progression
+ * sans bloquer l'interface (essaie les mots par lots, puis rend la main au navigateur).
+ */
+export async function retrouverMotDePasse(
+  empreinteCible: string,
+  onProgress?: (essais: number, total: number) => void
+): Promise<string | null> {
+  const LETTRES = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const cible = empreinteCible.trim().toLowerCase();
+  const total = 26 ** 4;
+  let essais = 0;
+  for (const a of LETTRES) {
+    for (const b of LETTRES) {
+      for (const c of LETTRES) {
+        for (const d of LETTRES) {
+          const mot = a + b + c + d;
+          if ((await sha256Texte(mot)) === cible) return mot;
+          essais++;
+        }
+        onProgress?.(essais, total);
+        await new Promise((r) => setTimeout(r)); // laisse l'interface respirer
+      }
+    }
+  }
+  return null;
+}

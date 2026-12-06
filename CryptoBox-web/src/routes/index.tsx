@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Copy, Dices, KeyRound, Lock, LockOpen, ShieldCheck, Shuffle, Columns3, Search, Layers, Plus, X, Key, Binary, Fingerprint } from "lucide-react";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
@@ -691,6 +691,26 @@ function HashPanel() {
   const [f1, setF1] = useState<File | null>(null);
   const [f2, setF2] = useState<File | null>(null);
   const [cmp, setCmp] = useState<{ h1: string; h2: string } | null>(null);
+
+  // Bonus : retrouver un mot de passe de 4 lettres à partir de son empreinte
+  const [cible, setCible] = useState("");
+  const [recherche, setRecherche] = useState(false);
+  const [progression, setProgression] = useState(0);
+  const [trouve, setTrouve] = useState<string | null>(null);
+  const idRecherche = useRef(0);
+
+  const lancerRecherche = async () => {
+    const mien = ++idRecherche.current;
+    setRecherche(true);
+    setTrouve(null);
+    setProgression(0);
+    const mot = await H.retrouverMotDePasse(cible, (essais, total) => {
+      if (idRecherche.current === mien) setProgression(essais / total);
+    });
+    if (idRecherche.current !== mien) return; // une recherche plus récente a pris le relais
+    setRecherche(false);
+    setTrouve(mot ?? "");
+  };
   const [erreur, setErreur] = useState("");
 
   useEffect(() => {
@@ -740,6 +760,32 @@ function HashPanel() {
             </div>
             <p className={zone}>{empFichier || "Calcul…"}</p>
           </>
+        )}
+      </section>
+
+      <section className={carte}>
+        <p className={titre}>Bonus · retrouver un mot de passe (force brute)</p>
+        <Field label="Empreinte SHA-256 d'un mot de passe de 4 lettres majuscules">
+          <input value={cible} onChange={(ev) => setCible(ev.target.value)} placeholder="Ex : b4b490825c0e828902d8f4c8a7eabb3757d492bdb5ba7863101abbd7fe1d29f1"
+            className="input-field w-full font-mono" />
+        </Field>
+        <button onClick={lancerRecherche} disabled={!cible.trim() || recherche} className="btn-ghost mt-4 disabled:opacity-50">
+          {recherche ? `Essai en cours… ${(progression * 100).toFixed(1)} %` : "Chercher (AAAA … ZZZZ)"}
+        </button>
+        {recherche && (
+          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-secondary">
+            <div className="h-full bg-primary transition-all" style={{ width: `${progression * 100}%` }} />
+          </div>
+        )}
+        {trouve !== null && !recherche && (
+          trouve ? (
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/30 bg-card/60 p-4">
+              <p className="break-all font-mono text-2xl font-semibold tracking-wider">{trouve}</p>
+              <button onClick={() => { navigator.clipboard.writeText(trouve); toast.success("Copié dans le presse-papiers"); }} className="btn-ghost"><Copy className="h-4 w-4" /> Copier</button>
+            </div>
+          ) : (
+            <p className="mt-4 text-sm text-destructive">Aucun mot de passe de 4 lettres majuscules ne correspond à cette empreinte.</p>
+          )
         )}
       </section>
 
