@@ -2,7 +2,7 @@
 
 **Chiffrer, déchiffrer et attaquer des algorithmes de cryptographie, directement dans le navigateur.**
 
-Travaux pratiques BSD · TP1, TP2 et TP3 · Auteure : Chaima Herkat
+Travaux pratiques BSD · TP1, TP2 et TP3 · Auteures : Chaima Herkat, Khaoula Mimoune
 
 ![Page d'accueil de CryptoBox avec les sept algorithmes](screenshots/home.png)
 
@@ -488,5 +488,5 @@ La suite comporte **53 tests**, tous réussis :
 
 ---
 
-**Réalisation** : Chaima Herkat, travaux pratiques BSD.
+**Réalisation** : Chaima Herkat, Khaoula Mimoune, travaux pratiques BSD.
 Dépôt : [github.com/ChaimaHerkat/Projet_BSD](https://github.com/ChaimaHerkat/Projet_BSD)
